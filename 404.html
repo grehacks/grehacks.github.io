@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Generator Live</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #fff; color: #111; font: 600 19px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; text-align: center; }
+  p { margin: 0; max-width: 21em; }
+  i { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #ff5a1f; animation: blink 0.8s infinite alternate; }
+  @keyframes blink { to { opacity: 0.15; } }
+</style>
+</head>
+<body>
+<p id="msg"><i></i>Opening Generator Live</p>
+<script>
+// go.json names the event's current address; Generator Live rewrites it whenever that changes.
+// The page checks the address answers before going, and keeps trying while the event is offline.
+(function () {
+  var msg = document.getElementById('msg');
+  var path = location.pathname.replace(/\/(index|404)\.html$/, '/');
+  function retry() {
+    msg.textContent = 'Generator Live isn’t open right now. This page keeps trying.';
+    setTimeout(go, 8000);
+  }
+  function go() {
+    fetch('/go.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var base = String(d.url || '').replace(/\/+$/, '');
+        if (!/^https:\/\//.test(base)) throw new Error('no address');
+        var stop = new AbortController();
+        setTimeout(function () { stop.abort(); }, 8000);
+        return fetch(base + '/api/whoami', { mode: 'no-cors', cache: 'no-store', signal: stop.signal }).then(function () {
+          location.replace(base + path + location.search + location.hash);
+        });
+      })
+      .catch(retry);
+  }
+  go();
+})();
+</script>
+</body>
+</html>

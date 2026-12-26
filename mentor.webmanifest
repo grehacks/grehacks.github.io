@@ -1,0 +1,8 @@
+{
+  "name": "Generator Live mentors",
+  "short_name": "Mentors",
+  "display": "standalone",
+  "scope": "/mentor",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

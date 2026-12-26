@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="generator-live" content="1" />
+<!-- card: the app writes the event here (server/site-card.js) -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Generator Live" />
+<!-- /card -->
+<title>Generator Live</title>
+<link rel="icon" href="data:," />
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #fff; color: #000; font: 600 19px/1.4 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; text-align: center; }
+  main { max-width: 21em; }
+  .soon { opacity: 0; animation: show 0.2s 0.8s forwards; }
+  p { margin: 0; }
+  p + p { margin-top: 16px; }
+  a { color: inherit; }
+  i { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #ff4f00; animation: blink 0.8s infinite alternate; }
+  @keyframes show { to { opacity: 1; } }
+  @keyframes blink { to { opacity: 0.15; } }
+</style>
+</head>
+<body>
+<main><p id="msg" class="soon"><i></i>Opening Generator Live</p><p id="other" hidden><a>Open it another way</a></p></main>
+<script>
+// The same address for every event. go.json names where the app is now; Generator Live rewrites it whenever that changes.
+// The pages people use open here and stay here: the app's own page is brought from there and takes the place of this one, and
+// everything it asks for afterwards comes from there (APP in the app's core.js). So the address never changes, and a phone is
+// still signed in when the app's does. The dashboard is opened there: its sign-in belongs to it.
+// This page is under seven names (index, 404, register, judge, mentor, remote and door). Only the card at the top is each one's own.
+(function () {
+  var msg = document.getElementById('msg');
+  var other = document.getElementById('other');
+  var path = location.pathname.replace(/\/(index|404)(\.html)?$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+  var stays = /^\/(register|judge|mentor|remote|door)?$/.test(path);
+  var misses = 0;
+
+  // What it says, in eight seconds or not at all.
+  function ask(url, options) {
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, 8000);
+    var how = { cache: 'no-store', credentials: 'omit', signal: stop.signal };
+    for (var k in options) how[k] = options[k];
+    return fetch(url, how)
+      .then(function (r) {
+        if (!r.ok && r.type !== 'opaque') throw new Error(r.status);
+        return r.text();
+      })
+      .then(function (text) { clearTimeout(timer); return text; }, function (err) { clearTimeout(timer); throw err; });
+  }
+
+  function show(html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  function bring(base) {
+    return ask(base + path).then(function (html) {
+      if (html.indexOf('<head>') < 0 || html.indexOf('id="app"') < 0) throw new Error('not the app');
+      // In an older app the remote and the door only work at its own address.
+      if (/remote|door/.test(path) && html.indexOf('content="stays"') < 0) throw new Error('not here');
+      show(html.replace('<head>', '<head>\n<base href="' + base + '/" />'));
+    });
+  }
+
+  // The door works with the app out of reach, from what this phone kept of its page (door-sw.js gives the rest).
+  function kept() {
+    if (path !== '/door' || !navigator.serviceWorker || !navigator.serviceWorker.controller) return Promise.reject();
+    return caches.match('/door').then(function (page) { return page.text(); }).then(show);
+  }
+
+  // Also for an app from before this page could keep people here. It has to answer: a browser sent too early remembers that it couldn't.
+  function send(base) {
+    return ask(base + '/api/whoami', { mode: 'no-cors' }).then(function () {
+      location.replace(base + path + location.search + location.hash);
+    });
+  }
+
+  function go() {
+    var base = '';
+    ask('/go.json?t=' + Date.now())
+      .then(function (text) {
+        base = String(JSON.parse(text).url || '').replace(/\/+$/, '');
+        if (!/^https:\/\/[\w.-]+$/.test(base) && !/^http:\/\/localhost:\d+$/.test(base)) throw new Error('no address');
+        return stays ? bring(base).catch(function () { return send(base); }) : send(base);
+      })
+      .catch(function () { return kept().then(function () { return true; }, function () { return false; }); })
+      .then(function (shown) {
+        if (shown !== false) return;
+        misses += 1;
+        msg.className = '';
+        // Not a word on whose fault it is: from here a wifi that shuts it out and an app that isn't open look the same.
+        msg.textContent = base && misses > 1 ? 'Can’t get to Generator Live. On wifi? Try your mobile data. This page keeps trying.' : 'Generator Live isn’t open right now. This page keeps trying.';
+        // Some ad blockers stop one site from asking another, but let you go there.
+        if (base && misses > 1) {
+          other.hidden = false;
+          other.firstChild.href = base + path + location.search + location.hash;
+        }
+        setTimeout(go, 8000);
+      });
+  }
+  go();
+})();
+</script>
+</body>
+</html>

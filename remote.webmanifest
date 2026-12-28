@@ -1,0 +1,8 @@
+{
+  "name": "Generator Live remote",
+  "short_name": "Remote",
+  "display": "standalone",
+  "scope": "/remote",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

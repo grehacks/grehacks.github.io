@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Copyright (c) 2026 Juan Vega. All rights reserved. -->
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8" />
@@ -32,12 +33,12 @@
 // The pages people use open here and stay here: the app's own page is brought from there and takes the place of this one, and
 // everything it asks for afterwards comes from there (APP in the app's core.js). So the address never changes, and a phone is
 // still signed in when the app's does. The dashboard is opened there: its sign-in belongs to it.
-// This page is under seven names (index, 404, register, judge, mentor, remote and door). Only the card at the top is each one's own.
+// This page is under eight names (index, 404, register, judge, mentor, remote, door and practice). Only the card at the top is each one's own.
 (function () {
   var msg = document.getElementById('msg');
   var other = document.getElementById('other');
   var path = location.pathname.replace(/\/(index|404)(\.html)?$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1');
-  var stays = /^\/(register|judge|mentor|remote|door)?$/.test(path);
+  var stays = /^\/(register|judge|mentor|remote|door|practice)?$/.test(path);
   var misses = 0;
 
   // What it says, in eight seconds or not at all.

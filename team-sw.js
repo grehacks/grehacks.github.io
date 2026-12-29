@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Juan Vega. All rights reserved.
 // Shows on a phone that its team goes next, with the page closed too. At the short address and at the app's own (server/index.js gives it
 // from here). No page is at /team, which is what it looks after, so it gets in nobody's way.
 self.addEventListener('install', () => self.skipWaiting());

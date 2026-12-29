@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Juan Vega. All rights reserved.
 // Shows on a mentor's phone that a team is calling, with the page closed too. At the short address and at the app's own (server/index.js
 // gives it from here). It only looks after /mentor, and touches nothing that the page asks for.
 self.addEventListener('install', () => self.skipWaiting());

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Juan Vega. All rights reserved.
 // Lets the door page open with no connection, at the short address and at the app's own (server/index.js gives it from here). It only
 // looks after /door: every other page goes straight to the server. The page itself puts its files in the cache (door-sync.js), under
 // their name alone, because the app's address changes; here they are handed back when it can't be reached.
